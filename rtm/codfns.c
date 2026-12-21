@@ -79,11 +79,7 @@ struct cell_array {
 
 struct cell_func {
 	int (**fn)(struct cell *, struct cell **, struct cell *, struct cell *, struct cell ***);
-	struct cell *aa, *ww;
-	union {
-		struct cell *axis;
-		struct cell *mm;
-	};
+	struct cell *aa, *ww, *axis, *mm;
 };
 
 struct cell {
@@ -249,6 +245,7 @@ free_cell(struct cell *c)
 		free_cell(c->f.aa);
 		free_cell(c->f.ww);
 		free_cell(c->f.axis);
+		free_cell(c->f.mm);
 		break;
 		
 	default:
@@ -4200,6 +4197,9 @@ forkf_m(struct cell *s, struct cell **z, struct cell *l, struct cell *r, struct 
 	int err;
 
 	l;
+
+	if (s != NULL && s->f.axis != NULL)
+		return 2;
 	
 	if ((err = s->f.ww->f.fn[0](s->f.ww, &t1, NULL, r, fv)))
 		return err;
@@ -4221,6 +4221,9 @@ forkf_d(struct cell *s, struct cell **z, struct cell *l, struct cell *r, struct 
 {
 	struct cell *t0, *t1;
 	int err;
+	
+	if (s != NULL && s->f.axis != NULL)
+		return 2;
 	
 	if ((err = s->f.ww->f.fn[1](s->f.ww, &t1, l, r, fv)))
 		return err;
@@ -4245,6 +4248,9 @@ forka_m(struct cell *s, struct cell **z, struct cell *l, struct cell *r, struct 
 
 	l;
 	
+	if (s != NULL && s->f.axis != NULL)
+		return 2;
+	
 	if ((err = s->f.ww->f.fn[0](s->f.ww, &t, NULL, r, fv)))
 		return err;
 	
@@ -4260,6 +4266,9 @@ forka_d(struct cell *s, struct cell **z, struct cell *l, struct cell *r, struct 
 {
 	struct cell *t;
 	int err;
+	
+	if (s != NULL && s->f.axis != NULL)
+		return 2;
 	
 	if ((err = s->f.ww->f.fn[1](s->f.ww, &t, l, r, fv)))
 		return err;
