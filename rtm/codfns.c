@@ -4146,6 +4146,22 @@ struct cell jot_c = {
 EXPORT struct cell *jot = &jot_c;
 
 static int
+rnk_m(struct cell *s, struct cell **z, struct cell *l, struct cell *r, struct cell ***fv)
+{
+	s, z, l, r, fv;
+
+	return 16;
+}
+
+static int
+rnk_d(struct cell *s, struct cell **z, struct cell *l, struct cell *r, struct cell ***fv)
+{
+	s, z, l, r, fv;
+
+	return 16;
+}
+
+static int
 atop_m(struct cell *s, struct cell **z, struct cell *l, struct cell *r, struct cell ***fv)
 {
 	return jotff_m(s, z, l, r, fv);
@@ -4167,15 +4183,15 @@ atop_d(struct cell *s, struct cell **z, struct cell *l, struct cell *r, struct c
 	return err;
 }
 
-int (*atop_fn[])(struct cell *, struct cell **, struct cell *, struct cell *, struct cell ***) = {
-	atop_m, atop_d
+int (*jotd_fn[])(struct cell *, struct cell **, struct cell *, struct cell *, struct cell ***) = {
+	syntaxerr_f, syntaxerr_f, rnk_m, rnk_d, syntaxerr_f, syntaxerr_f, atop_m, atop_d
 };
-struct cell atop_c = {
+struct cell jotd_c = {
 	1, CELL_FUNC, NULL, .f = {
-		atop_fn, NULL, NULL, NULL
+		jotd_fn, NULL, NULL, NULL
 	}
 };
-EXPORT struct cell *atop = &atop_c;
+EXPORT struct cell *jotd = &jotd_c;
 
 static int
 forkf_m(struct cell *s, struct cell **z, struct cell *l, struct cell *r, struct cell ***fv)

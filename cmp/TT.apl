@@ -166,7 +166,7 @@ TT←{
 	syms,←⊂,'¨'       ⋄ nams⍪←'map'      'map'           'map'              'idxerr'
 	syms,←⊂,'⍨'       ⋄ nams⍪←'com'      'com'           'com'              'idxerr'
 	syms,←⊂,'.'       ⋄ nams⍪←'dot'      'dot'           'dot'              'idxerr'
-	syms,←⊂,'⍤'       ⋄ nams⍪←'rnk'      'rnk'           'rnk'              'idxerr'
+	syms,←⊂,'⍤'       ⋄ nams⍪←'jotd'     'jotd'          'jotd'             'idxerr'
 	syms,←⊂,'⍣'       ⋄ nams⍪←'powo'     'pow'           'pow'              'idxerr'
 	syms,←⊂,'∘'       ⋄ nams⍪←'jot'      'jot'           'jot'              'idxerr'
 	syms,←⊂,'∘.'      ⋄ nams⍪←'oup'      'oup'           'oup'              'idxerr'

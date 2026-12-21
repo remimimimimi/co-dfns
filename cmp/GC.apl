@@ -269,7 +269,7 @@ GC←{
 	pref,←⊂'DECLSPEC struct cell *com;'
 	pref,←⊂'DECLSPEC struct cell *oup;'
 	pref,←⊂'DECLSPEC struct cell *jot;'
-	pref,←⊂'DECLSPEC struct cell *atop;'
+	pref,←⊂'DECLSPEC struct cell *jotd;'
 	pref,←⊂'DECLSPEC struct cell *fork;'
 	pref,←⊂'DECLSPEC struct cell *mst;'
 	pref,←⊂''
