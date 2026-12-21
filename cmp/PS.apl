@@ -567,7 +567,7 @@ PS←{⍺←⊢
 	ol←(k[om⌿i]≠4)×1+(k[i⌿⍨1⌽om]=4)∨k[om⌿i]∊2 3 ⋄ or←(msk⌿dm)⍀1+k[dm⌿i]=2
 	k[oi]←3 3⊥↑or ol
 
-	⍝ Parse trains as O nodes with kinds 3 (atop) and 9/10 (fork)
+	⍝ Parse trains as R nodes with kinds 2 (atop) and 3/4 (fork)
 	msk←(t[p]=Z)∧(n[p]=-sym⍳⊂,'(')∨(t[p[p]]=B)∧k[p[p]]=2
 	i←(i⍪ih)[x←⌽⍋pi⍪ih←∪pi←p[i←⍸msk]] ⋄ km←x<≢pi
 	am←km∧(t[i]=A)∨(t[i]≠O)∧k[i]=1 ⋄ fm←km∧(t[i]=O)∨(t[i]≠A)∧k[i]=2
