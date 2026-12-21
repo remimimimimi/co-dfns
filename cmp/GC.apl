@@ -497,52 +497,71 @@ GC←{
 		z,⊂''
 	}¨i
 	
-	⍝ Om: Monadic operators and 2-train
-	i←⍸(t=O)∧k∊1 2 3
-	zz[i],←k[i]{
+	⍝ Om: Monadic operators
+	i←⍸(t=O)∧k∊1 2
+	zz[i],←{
 		0=≢i:0⍴⊂''
 		lt←⊃ltyp←'array' 'func'⊃⍨k[⍵]=2
 		tgt←⊃var_values ⍵
 		dbg←highlight ⍵
-		x y←var_values⊢xi yi←⍵⊃kk
-		op←'atop'⍨⍣(⍺=3)⊢y
-		z ←check_vars xi yi
+		x op←var_values⊢xi oi←⍵⊃kk
+		z ←check_vars xi oi
 		z,←(n[⍵]<0)⌿⊂'tmp = ',tgt,';'
 		z,←⊂'CHK(!(',tgt,' = get_cell()), cleanup, ',dbg,');'
 		z,←⊂tgt,'->ctyp = CELL_FUNC;'
 		z,←⊂tgt,'->f.fn = &',op,'->f.fn[',(⍕2×k[⍵]=2),'];'
 		z,←⊂tgt,'->f.aa = ref_cell(',x,');'
-		z,←⊂tgt,'->f.ww = ',('NULL'⍨⍣(⍺≠3)⊢'ref_cell(',y,')'),';'
+		z,←⊂tgt,'->f.ww = NULL;'
 		z,←⊂tgt,'->f.axis = NULL;'
 		z,←(n[⍵]<0)⌿⊂'free_cell(tmp); tmp = NULL;'
 		z,←(n[xi]>0)⌿⊂'free_cell(',x,'); ',x,' = NULL;'
-		z,←((⍺≡3)∧n[yi]>0)⌿⊂'free_cell(',y,'); ',y,' = NULL;'
-		z,←((⍺≢3)∧(lx[yi]=¯7)∧n[yi]>0)⌿⊂'free_cell(',op,'); ',op,' = NULL;'
+		z,←((lx[oi]=¯7)∧n[oi]>0)⌿⊂'free_cell(',op,'); ',op,' = NULL;'
 		z,⊂''
 	}¨i
 
 	⍝ Od: Dyadic operators
-	i←⍸(t=O)∧k∊4 5 7 8 9 10
-	zz[i],←k[i]{
+	i←⍸(t=O)∧k∊4 5 7 8
+	zz[i],←{
 		0=≢i:0⍴⊂''
-		ltyp←'array' 'func'⊃⍨k[⍵]∊5 8 10
-		rtyp←'array' 'func'⊃⍨k[⍵]∊7 8 9 10
+		ltyp←'array' 'func'⊃⍨k[⍵]∊5 8
+		rtyp←'array' 'func'⊃⍨k[⍵]∊7 8
+		tgt←⊃var_values ⍵
+		dbg←highlight ⍵
+		x op y←var_values⊢xi oi yi←⍵⊃kk
+		z ←check_vars xi oi yi
+		z,←(n[⍵]<0)⌿⊂'tmp = ',tgt,';'
+		z,←⊂'CHK(!(',tgt,' = get_cell()), cleanup, ',dbg,');'
+		z,←⊂tgt,'->ctyp = CELL_FUNC;'
+		z,←⊂tgt,'->f.fn = &',op,'->f.fn[',(⍕2×2⊥(k[⍵]∊7 8)(k[⍵]∊5 8)),'];'
+		z,←⊂tgt,'->f.aa = ref_cell(',x,');'
+		z,←⊂tgt,'->f.ww = ref_cell(',y,');'
+		z,←⊂tgt,'->f.axis = NULL;'
+		z,←(n[⍵]<0)⌿⊂'free_cell(tmp); tmp = NULL;'
+		z,←(n[xi]>0)⌿⊂'free_cell(',x,'); ',x,' = NULL;'
+		z,←((lx[oi]=¯7)∧n[oi]>0)⌿⊂'free_cell(',op,'); ',op,' = NULL;'
+		z,←(n[yi]>0)⌿⊂'free_cell(',y,'); ',y,' = NULL;'
+		z,⊂''
+	}¨i
+
+	⍝ Ot: Fork Operator
+	i←⍸(t=O)∧k∊9 10
+	zz[i],←{
+		0=≢i:0⍴⊂''
 		tgt←⊃var_values ⍵
 		dbg←highlight ⍵
 		f g h←var_values⊢fi gi hi←⍵⊃kk
-		op←'fork'⍨⍣(⍺∊9 10)⊢g
 		z ←check_vars fi gi hi
 		z,←(n[⍵]<0)⌿⊂'tmp = ',tgt,';'
 		z,←⊂'CHK(!(',tgt,' = get_cell()), cleanup, ',dbg,');'
 		z,←⊂tgt,'->ctyp = CELL_FUNC;'
-		z,←⊂tgt,'->f.fn = &',op,'->f.fn[',(⍕2×2⊥(k[⍵]∊7 8)(k[⍵]∊5 8 10)),'];'
+		z,←⊂tgt,'->f.fn = &fork->f.fn[',(⍕2×k[⍵]=10),'];'
 		z,←⊂tgt,'->f.aa = ref_cell(',f,');'
-		z,←⊂tgt,'->f.mm = ',('NULL'⍨⍣(~⍺∊9 10)⊢'ref_cell(',g,')'),';'
+		z,←⊂tgt,'->f.mm = ref_cell(',g,');'
 		z,←⊂tgt,'->f.ww = ref_cell(',h,');'
 		z,←(n[⍵]<0)⌿⊂'free_cell(tmp); tmp = NULL;'
-		z,←(n[fi]>0)⌿⊂'free_cell(',f,'); ',f,' = NULL;'
-		z,←(((⍺∊9 10)∨lx[gi]=¯7)∧n[gi]>0)⌿⊂'free_cell(',g,'); ',g,' = NULL;'
-		z,←(n[hi]>0)⌿⊂'free_cell(',h,'); ',h,' = NULL;'
+		z,←((lx[fi]=¯7)∧n[fi]>0)⌿⊂'free_cell(',f,'); ',f,' = NULL;'
+		z,←((lx[gi]=¯7)∧n[gi]>0)⌿⊂'free_cell(',g,'); ',g,' = NULL;'
+		z,←((lx[hi]=¯7)∧n[hi]>0)⌿⊂'free_cell(',h,'); ',h,' = NULL;'
 		z,⊂''
 	}¨i
 	
