@@ -4202,15 +4202,15 @@ forkf_m(struct cell *s, struct cell **z, struct cell *l, struct cell *r, struct 
 	l;
 	
 	if ((err = s->f.ww->f.fn[0](s->f.ww, &t1, NULL, r, fv)))
-		goto fail;
+		return err;
 	
 	if ((err = s->f.aa->f.fn[0](s->f.aa, &t0, NULL, r, fv)))
 		goto fail;
 
 	err = s->f.mm->f.fn[1](s->f.mm, z, t0, t1, fv);
 	
-fail:
 	free_cell(t0);
+fail:
 	free_cell(t1);
 	
 	return err;
@@ -4223,15 +4223,15 @@ forkf_d(struct cell *s, struct cell **z, struct cell *l, struct cell *r, struct 
 	int err;
 	
 	if ((err = s->f.ww->f.fn[1](s->f.ww, &t1, l, r, fv)))
-		goto fail;
+		return err;
 	
 	if ((err = s->f.aa->f.fn[1](s->f.aa, &t0, l, r, fv)))
 		goto fail;
 
 	err = s->f.mm->f.fn[1](s->f.mm, z, t0, t1, fv);
 	
-fail:
 	free_cell(t0);
+fail:
 	free_cell(t1);
 	
 	return err;
