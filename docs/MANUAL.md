@@ -100,7 +100,8 @@ P    | 2      | Symbol   | ---             | Function Primitive
 P    | 3      | Symbol   | ---             | Mon. Oper. Primitive
 P    | 4      | Symbol   | ---             | Dya. Oper. Primitive
 R    | 2      | ---      | Fun Fun         | Atop train
-R    | 3      | ---      | Arr/Fun Fun Fun | Fork train
+R    | 3      | ---      | Arr Fun Fun     | Array Fork train
+R    | 4      | ---      | Fun Fun Fun     | Function Fork train
 T    | 0      | Symbol   | ABCEGNOPV*[H]   | Namespace Module
 T    | 1..15  | Symbol   | HABCEGNOPV*     | Trad-fn
 V    | 1      | Symbol   | ---             | Array Variable
@@ -181,7 +182,6 @@ The following limitations are known to exist:
 * Error Guards are not supported yet
 * User-command interface does not work with namespace global variables
 * We do not make DWA or C wrappers for User-defined operators
-* Trains are not currently supported
 * Binomial is not implemented correctly for some values
 * Selective assignment is not supported yet
 * Namespaces with free references are not supported yet
