@@ -4148,7 +4148,7 @@ EXPORT struct cell *jot = &jot_c;
 static int
 rnk_m(struct cell *s, struct cell **z, struct cell *l, struct cell *r, struct cell ***fv)
 {
-	s, z, l, r, fv;
+	s; z; l; r; fv;
 
 	return 16;
 }
@@ -4156,7 +4156,7 @@ rnk_m(struct cell *s, struct cell **z, struct cell *l, struct cell *r, struct ce
 static int
 rnk_d(struct cell *s, struct cell **z, struct cell *l, struct cell *r, struct cell ***fv)
 {
-	s, z, l, r, fv;
+	s; z; l; r; fv;
 
 	return 16;
 }
