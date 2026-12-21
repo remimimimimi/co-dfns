@@ -828,7 +828,7 @@ blank_array(struct cell *p, struct cell *id)
 	
 	#define BLANK_SIMP(tt, tf, idv) {			\
 		if (t->a.rnk) {                                 \
-			tt *restrict tv = t->a.host->tf;       \
+			tt *restrict tv = t->a.host->tf;        \
 								\
 			for (int64_t i = 0; i < cnt; i++)       \
 				tv[i] = idv;                    \
@@ -4447,7 +4447,15 @@ equal_f(struct cell *s, struct cell **z, struct cell *l, struct cell *r, struct 
 		goto fail;
 	}
 	
-	cnt = array_count(t, 1);
+	cnt = array_count(t, 0);
+	
+	if (!cnt) { 
+		free_cell(t);
+		if (!l->a.rnk) t = ref_cell(r);
+		else if (!r->a.rnk) t = ref_cell(l);
+		else t = ref_cell(r);
+		goto done;
+	}
 	
 	#define eql_rr(zt, z, l, r) (z) = (l) == (r);
 	#define eql_rj(zt, z, l, r) (z) = ((l) == (r).real) && !(r).imag;
@@ -4524,7 +4532,8 @@ equal_f(struct cell *s, struct cell **z, struct cell *l, struct cell *r, struct 
 		}break;
 	default:err = 99; goto fail;
 	}
-	
+
+done:
 	*z = t;
 	
 	return 0;
@@ -4572,7 +4581,15 @@ minus_f(struct cell *s, struct cell **z, struct cell *l, struct cell *r, struct 
 		goto fail;
 	}
 	
-	cnt = array_count(t, 1);
+	cnt = array_count(t, 0);
+
+	if (!cnt) { 
+		free_cell(t);
+		if (!l->a.rnk) t = ref_cell(r);
+		else if (!r->a.rnk) t = ref_cell(l);
+		else t = ref_cell(r);
+		goto done;
+	}
 	
 	#define sub_real(zt, z, l, r) (z) = (zt)(l) - (zt)(r)
 	#define sub_real_cmpx(zt, z, l, r) {	\
@@ -4645,6 +4662,7 @@ minus_f(struct cell *s, struct cell **z, struct cell *l, struct cell *r, struct 
 		goto fail;
 	}
 
+done:
 	*z = t;
 	
 	return 0;
@@ -5888,7 +5906,15 @@ lessthan_f(struct cell *s, struct cell **z, struct cell *l, struct cell *r, stru
 		goto fail;
 	}
 	
-	cnt = array_count(t, 1);
+	cnt = array_count(t, 0);
+
+	if (!cnt) { 
+		free_cell(t);
+		if (!l->a.rnk) t = ref_cell(r);
+		else if (!r->a.rnk) t = ref_cell(l);
+		else t = ref_cell(r);
+		goto done;
+	}
 	
 	#define lth_rr(zt, z, l, r) (z) = (l) < (r);
 	
@@ -5928,7 +5954,8 @@ lessthan_f(struct cell *s, struct cell **z, struct cell *l, struct cell *r, stru
 		}break;
 	default:err = 99; goto fail;
 	}
-	
+
+done:
 	*z = t;
 	
 	return 0;
@@ -5975,7 +6002,15 @@ lesseql_f(struct cell *s, struct cell **z, struct cell *l, struct cell *r, struc
 		goto fail;
 	}
 	
-	cnt = array_count(t, 1);
+	cnt = array_count(t, 0);
+
+	if (!cnt) { 
+		free_cell(t);
+		if (!l->a.rnk) t = ref_cell(r);
+		else if (!r->a.rnk) t = ref_cell(l);
+		else t = ref_cell(r);
+		goto done;
+	}
 	
 	#define lte_rr(zt, z, l, r) (z) = (l) <= (r);
 	
@@ -6015,7 +6050,8 @@ lesseql_f(struct cell *s, struct cell **z, struct cell *l, struct cell *r, struc
 		}break;
 	default:err = 99; goto fail;
 	}
-	
+
+done:
 	*z = t;
 	
 	return 0;
@@ -6062,7 +6098,15 @@ greatereql_f(struct cell *s, struct cell **z, struct cell *l, struct cell *r, st
 		goto fail;
 	}
 	
-	cnt = array_count(t, 1);
+	cnt = array_count(t, 0);
+
+	if (!cnt) { 
+		free_cell(t);
+		if (!l->a.rnk) t = ref_cell(r);
+		else if (!r->a.rnk) t = ref_cell(l);
+		else t = ref_cell(r);
+		goto done;
+	}
 	
 	#define gte_rr(zt, z, l, r) (z) = (l) >= (r);
 	
@@ -6102,7 +6146,8 @@ greatereql_f(struct cell *s, struct cell **z, struct cell *l, struct cell *r, st
 		}break;
 	default:err = 99; goto fail;
 	}
-	
+
+done:
 	*z = t;
 	
 	return 0;
@@ -6149,7 +6194,15 @@ greaterthan_f(struct cell *s, struct cell **z, struct cell *l, struct cell *r, s
 		goto fail;
 	}
 	
-	cnt = array_count(t, 1);
+	cnt = array_count(t, 0);
+
+	if (!cnt) { 
+		free_cell(t);
+		if (!l->a.rnk) t = ref_cell(r);
+		else if (!r->a.rnk) t = ref_cell(l);
+		else t = ref_cell(r);
+		goto done;
+	}
 	
 	#define gth_rr(zt, z, l, r) (z) = (l) > (r);
 	
@@ -6189,7 +6242,8 @@ greaterthan_f(struct cell *s, struct cell **z, struct cell *l, struct cell *r, s
 		}break;
 	default:err = 99; goto fail;
 	}
-	
+
+done:
 	*z = t;
 	
 	return 0;
@@ -6232,7 +6286,15 @@ noteq_f(struct cell *s, struct cell **z, struct cell *l, struct cell *r, struct 
 		goto fail;
 	}
 	
-	cnt = array_count(t, 1);
+	cnt = array_count(t, 0);
+
+	if (!cnt) { 
+		free_cell(t);
+		if (!l->a.rnk) t = ref_cell(r);
+		else if (!r->a.rnk) t = ref_cell(l);
+		else t = ref_cell(r);
+		goto done;
+	}
 	
 	#define neq_rr(zt, z, l, r) (z) = (l) != (r);
 	#define neq_rj(zt, z, l, r) (z) = ((l) != (r).real) || !(r).imag;
@@ -6311,7 +6373,8 @@ noteq_f(struct cell *s, struct cell **z, struct cell *l, struct cell *r, struct 
 		}break;
 	default:err = 99; goto fail;
 	}
-	
+
+done:
 	*z = t;
 	
 	return 0;
@@ -6669,7 +6732,15 @@ lognan_f(struct cell *s, struct cell **z, struct cell *l, struct cell *r, struct
 		goto fail;
 	}
 	
-	cnt = array_count(t, 1);
+	cnt = array_count(t, 0);
+
+	if (!cnt) { 
+		free_cell(t);
+		if (!l->a.rnk) t = ref_cell(r);
+		else if (!r->a.rnk) t = ref_cell(l);
+		else t = ref_cell(r);
+		goto done;
+	}
 	
 	#define nan_bb(zt, z, l, r) (z) = !((l) && (r));
 	
@@ -6688,7 +6759,8 @@ lognan_f(struct cell *s, struct cell **z, struct cell *l, struct cell *r, struct
 		}break;
 	default:err = 99; goto fail;
 	}
-	
+
+done:
 	*z = t;
 	
 	return 0;
@@ -6735,7 +6807,15 @@ lognor_f(struct cell *s, struct cell **z, struct cell *l, struct cell *r, struct
 		goto fail;
 	}
 	
-	cnt = array_count(t, 1);
+	cnt = array_count(t, 0);
+
+	if (!cnt) { 
+		free_cell(t);
+		if (!l->a.rnk) t = ref_cell(r);
+		else if (!r->a.rnk) t = ref_cell(l);
+		else t = ref_cell(r);
+		goto done;
+	}
 	
 	#define nor_bb(zt, z, l, r) (z) = !((l) || (r));
 	
@@ -6754,7 +6834,8 @@ lognor_f(struct cell *s, struct cell **z, struct cell *l, struct cell *r, struct
 		}break;
 	default:err = 99; goto fail;
 	}
-	
+
+done:
 	*z = t;
 	
 	return 0;
@@ -7607,3 +7688,4 @@ enclose_f(struct cell *s, struct cell **z, struct cell *l, struct cell *r, struc
 	
 	return 0;
 }
+
