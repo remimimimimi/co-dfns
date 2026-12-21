@@ -602,9 +602,9 @@ PS←{⍺←⊢
 	⍝ Unparsed Z nodes become syntax error nodes
 	t[i←⍸(t=Z)∧(k=2)∧(t[p]=E)∧k[p]=6]←X ⋄ k[i]←ESYNTAX
 	t[i←zs⌿⍨1<1⊃zs zc←↓⍉p[i]⍪∘≢⌸i←⍸(t[p]=Z)∧p≠⍳≢p]←X ⋄ k[i]←ESYNTAX
-	t[i←p[⍸(t[p]=Z)∧(k[p]=1)∧(t=O)∨(t∊B C N P V Z)∧k≠1]]←X ⋄ k[i]←ESYNTAX
+	t[i←p[⍸(t[p]=Z)∧(k[p]=1)∧(t∊O R)∨(t∊B C N P V Z)∧k≠1]]←X ⋄ k[i]←ESYNTAX
 	t[i←p[⍸(t[p]=Z)∧(k[p]=2)∧(t∊A E)∨(t∊B C N P V Z)∧k≠2]]←X ⋄ k[i]←ESYNTAX
-	t[i←p[⍸(t[p]=Z)∧(k[p]∊3 4)∧(t∊A E O)∨(t∊B C N P V Z)∧k≠k[p]]]←X ⋄ k[i]←ESYNTAX
+	t[i←p[⍸(t[p]=Z)∧(k[p]∊3 4)∧(t∊A E O R)∨(t∊B C N P V Z)∧k≠k[p]]]←X ⋄ k[i]←ESYNTAX
 	t[i←p[⍸(t[p]=G)∧(≠p)∧(t∊A E)⍱k=1]]←X ⋄ k[i]←ESYNTAX
 
 	⍝ Eliminate Z nodes from the tree
