@@ -4288,7 +4288,7 @@ struct cell fork_c = {
 		fork_fn, NULL, NULL, NULL
 	}
 };
-EXPORT struct cell *fork = &fork_c;
+EXPORT struct cell *cd_fork = &fork_c;
 
 EXPORT int
 equal_f(struct cell *s, struct cell **z, struct cell *l, struct cell *r, struct cell ***fv)
