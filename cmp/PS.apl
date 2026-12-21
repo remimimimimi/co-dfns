@@ -580,12 +580,6 @@ PS←{⍺←⊢
 	t n lx vb,←xc⍴¨R 0 ¯7 ¯1 ⋄ k,←(xc⍴4)-msk⌿msk∧am
 	pos,←pos[j] ⋄ end,←end[i⌿⍨msk<2⌽msk][¯1++⍀x]
 
-	⍝ Refine R2 towards O8
-	np←(≢p)+⍳xc←≢oi←⍸msk←(⌽≠⌽p)∧((t=R)∧k=2)[p]
-	p,←p[oi] ⋄ t k n lx vb pos end(⊣,I)←⊂oi
-	p←(x←np@oi⍳≢p)[p] ⋄ vb I@(≥∘0)⍨←x
-	t k n lx vb(⊣@oi)⍨←P 4(-sym⍳⊂,'⍤')¯4 ¯1
-
 	⍝ Parse value expressions
 	i←(ih⍪i)[x←⍋(ih←∪pi)⍪pi←p[i←⍸(t[p]=Z)∧(k[p]=1)∧p≠⍳≢p]]
 	km∧←(¯1⌽km)∨1⌽km←((-≢x)↑(≢pi)⍴1)[x]
