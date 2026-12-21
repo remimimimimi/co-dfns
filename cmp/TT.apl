@@ -9,6 +9,9 @@ TT←{
 	j←p[i←⍸(≠p)∧((t=E)∧k=4)[p][p]∧((t=O)∧(p=¯1⌽p)∧(~⌽≠⌽p)∧¯1⌽t∊A P V)[p]]
 	t k n lx vb pos end(I⊣@j⊣)←⊂i ⋄ msk←p∊j ⋄ p←(j@i⊢⍳≢p)[p]
 	p t k n lx vb pos end⌿⍨←⊂~msk ⋄ p vb(⊣-1+⍸⍨)←⊂⍸msk
+
+	⍝ Convert R nodes to O nodes
+	t[i←⍸t=R]←O ⋄ k[i]+←6
 	
 	⍝ Convert primitive niladic references to E3(P2) forms
 	i←⍸(t=P)∧(k=1)∧'⎕⍞'∊⍨⊃¨sym[|n]

@@ -186,7 +186,7 @@ PS←{⍺←⊢
 	k[⍸n∊⊂'⌶⌶⌶⌶']←¯1
 
 	⍝ Convert n field to symbols and add a symbol table
-	sym←1500⌶∪('')(,'⍵')(,'⍺')'⍺⍺' '⍵⍵'(,'∇')'∇∇'⍬(,';'),n
+	sym←1500⌶∪('')(,'⍵')(,'⍺')'⍺⍺' '⍵⍵'(,'∇')'∇∇'⍬(,';')(,'⍤'),n
 	n←-sym⍳n
 
 	⍝ Compute parent vector from d
@@ -579,6 +579,12 @@ PS←{⍺←⊢
 	p,←(p[j←msk⌿i]×1⌽x)+(1+np)×~1⌽x ⋄ p[i⌿⍨msk∨(1⌽msk)∨2⌽msk]←np⌿⍨2+x
 	t n lx vb,←xc⍴¨R 0 0 ¯1 ⋄ k,←(xc⍴4)-msk⌿msk∧am
 	pos,←pos[j] ⋄ end,←end[i⌿⍨msk<2⌽msk][¯1++⍀x]
+
+	⍝ Refine R2 towards O8
+	np←(≢p)+⍳xc←≢oi←⍸msk←(⌽≠⌽p)∧((t=R)∧k=2)[p]
+	p,←p[oi] ⋄ t k n lx vb pos end(⊣,I)←⊂oi
+	p←(x←np@oi⍳≢p)[p] ⋄ vb I@(≥∘0)⍨←x
+	t k n lx vb(⊣@oi)⍨←P 4(-sym⍳⊂,'⍤')¯4 ¯1
 
 	⍝ Parse value expressions
 	i←(ih⍪i)[x←⍋(ih←∪pi)⍪pi←p[i←⍸(t[p]=Z)∧(k[p]=1)∧p≠⍳≢p]]
