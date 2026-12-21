@@ -79,7 +79,11 @@ struct cell_array {
 
 struct cell_func {
 	int (**fn)(struct cell *, struct cell **, struct cell *, struct cell *, struct cell ***);
-	struct cell *aa, *ww, *axis;
+	struct cell *aa, *ww;
+	union {
+		struct cell *axis;
+		struct cell *mm;
+	};
 };
 
 struct cell {
