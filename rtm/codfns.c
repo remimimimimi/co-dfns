@@ -4145,6 +4145,126 @@ struct cell jot_c = {
 };
 EXPORT struct cell *jot = &jot_c;
 
+static int
+atop_m(struct cell *s, struct cell **z, struct cell *l, struct cell *r, struct cell ***fv)
+{
+	return jotff_m(s, z, l, r, fv);
+}
+
+static int
+atop_d(struct cell *s, struct cell **z, struct cell *l, struct cell *r, struct cell ***fv)
+{
+	struct cell *t;
+	int err;
+	
+	if ((err = s->f.ww->f.fn[1](s->f.ww, &t, l, r, fv)))
+		return err;
+	
+	err = s->f.aa->f.fn[0](s->f.aa, z, NULL, t, fv);
+	
+	free_cell(t);
+	
+	return err;
+}
+
+int (*atop_fn[])(struct cell *, struct cell **, struct cell *, struct cell *, struct cell ***) = {
+	atop_m, atop_d
+};
+struct cell atop_c = {
+	1, CELL_FUNC, NULL, .f = {
+		atop_fn, NULL, NULL, NULL
+	}
+};
+EXPORT struct cell *atop = &atop_c;
+
+static int
+forkf_m(struct cell *s, struct cell **z, struct cell *l, struct cell *r, struct cell ***fv)
+{
+	struct cell *t0, *t1;
+	int err;
+
+	l;
+	
+	if ((err = s->f.ww->f.fn[0](s->f.ww, &t1, NULL, r, fv)))
+		goto fail;
+	
+	if ((err = s->f.aa->f.fn[0](s->f.aa, &t0, NULL, r, fv)))
+		goto fail;
+
+	err = s->f.mm->f.fn[1](s->f.mm, z, t0, t1, fv);
+	
+fail:
+	free_cell(t0);
+	free_cell(t1);
+	
+	return err;
+}
+
+static int
+forkf_d(struct cell *s, struct cell **z, struct cell *l, struct cell *r, struct cell ***fv)
+{
+	struct cell *t0, *t1;
+	int err;
+	
+	if ((err = s->f.ww->f.fn[1](s->f.ww, &t1, l, r, fv)))
+		goto fail;
+	
+	if ((err = s->f.aa->f.fn[1](s->f.aa, &t0, l, r, fv)))
+		goto fail;
+
+	err = s->f.mm->f.fn[1](s->f.mm, z, t0, t1, fv);
+	
+fail:
+	free_cell(t0);
+	free_cell(t1);
+	
+	return err;
+}
+
+static int
+forka_m(struct cell *s, struct cell **z, struct cell *l, struct cell *r, struct cell ***fv)
+{
+	struct cell *t;
+	int err;
+
+	l;
+	
+	if ((err = s->f.ww->f.fn[0](s->f.ww, &t, NULL, r, fv)))
+		return err;
+	
+	err = s->f.mm->f.fn[1](s->f.mm, z, s->f.aa, t, fv);
+	
+	free_cell(t);
+	
+	return err;
+}
+
+static int
+forka_d(struct cell *s, struct cell **z, struct cell *l, struct cell *r, struct cell ***fv)
+{
+	struct cell *t;
+	int err;
+	
+	if ((err = s->f.ww->f.fn[1](s->f.ww, &t, l, r, fv)))
+		return err;
+	
+	err = s->f.mm->f.fn[1](s->f.mm, z, s->f.aa, t, fv);
+	
+	free_cell(t);
+	
+	return err;
+}
+
+int (*fork_fn[])(struct cell *, struct cell **, struct cell *, struct cell *, struct cell ***) = {
+	forka_m, forka_d, forkf_m, forkf_d
+};
+struct cell fork_c = {
+	1, CELL_FUNC, NULL, .f = {
+		fork_fn, NULL, NULL, NULL
+	}
+};
+EXPORT struct cell *fork = &fork_c;
+
 EXPORT int
 equal_f(struct cell *s, struct cell **z, struct cell *l, struct cell *r, struct cell ***fv)
 {

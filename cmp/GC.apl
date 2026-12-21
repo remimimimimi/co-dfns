@@ -269,6 +269,8 @@ GC←{
 	pref,←⊂'DECLSPEC struct cell *com;'
 	pref,←⊂'DECLSPEC struct cell *oup;'
 	pref,←⊂'DECLSPEC struct cell *jot;'
+	pref,←⊂'DECLSPEC struct cell *atop;'
+	pref,←⊂'DECLSPEC struct cell *fork;'
 	pref,←⊂'DECLSPEC struct cell *mst;'
 	pref,←⊂''
 	pref,←⊂'#define CHK(expr, fail, msg)					\'
