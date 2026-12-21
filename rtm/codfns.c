@@ -9,7 +9,6 @@
 #include <string.h>
 #include <time.h>
 #include <wchar.h>
-#include <windows.h>
 
 #define UNICODE
 #define _UNICODE
