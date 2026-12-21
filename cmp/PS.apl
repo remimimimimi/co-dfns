@@ -574,16 +574,16 @@ PS←{⍺←⊢
 	msk←(¯1⌽km)∧≠⍀km≠(~km)⍀2≠⌿0⍪(~km)⌿≠⍀km
 	m2←km>(am←am∧msk)∨fm∧(¯1⌽km)∨1⌽km
 	i km am msk⌿⍨←⊂~≠⍀(~km)⍀2≠⌿0⍪(~(⌿⍨⍨)1⌽⊢)(m2∨~km)⌿m2
-	t[j←i⌿⍨~km]←O ⋄ k[j]←3+(msk×7-am)⌿⍨1⌽~km ⋄ n[j]←0
+	t[j←i⌿⍨~km]←R ⋄ k[j]←2+(msk×2-am)⌿⍨1⌽~km ⋄ n[j]←0
 	np←(≢p)+⍳xc←+⌿msk←msk∧1⌽km ⋄ x←msk⌿msk>¯2⌽msk
 	p,←(p[j←msk⌿i]×1⌽x)+(1+np)×~1⌽x ⋄ p[i⌿⍨msk∨(1⌽msk)∨2⌽msk]←np⌿⍨2+x
-	t n lx vb,←xc⍴¨O 0 0 ¯1 ⋄ k,←(xc⍴10)-msk⌿msk∧am
+	t n lx vb,←xc⍴¨R 0 0 ¯1 ⋄ k,←(xc⍴4)-msk⌿msk∧am
 	pos,←pos[j] ⋄ end,←end[i⌿⍨msk<2⌽msk][¯1++⍀x]
 
 	⍝ Parse value expressions
 	i←(ih⍪i)[x←⍋(ih←∪pi)⍪pi←p[i←⍸(t[p]=Z)∧(k[p]=1)∧p≠⍳≢p]]
 	km∧←(¯1⌽km)∨1⌽km←((-≢x)↑(≢pi)⍴1)[x]
-	am←km∧(t[i]=A)∨(t[i]≠O)∧k[i]=1 ⋄ fm←fm∧1⌽am∨fm←km∧(t[i]=O)∨(t[i]≠A)∧k[i]=2
+	am←km∧(t[i]=A)∨(t[i]≠O)∧k[i]=1 ⋄ fm←fm∧1⌽am∨fm←km∧(t[i]∊O R)∨(t[i]≠A)∧k[i]=2
 	i km msk m2⌿⍨←⊂msk∨(~km)∨(¯2⌽m2)∨¯1⌽msk←m2∨fm∧~¯1⌽m2←am∧1⌽fm
 	i km msk m2⌿⍨←⊂km∨1⌽km
 	t,←E⍴⍨xc←+⌿msk ⋄ k,←msk⌿msk+m2 ⋄ n,←xc⍴0 ⋄ lx,←xc⍴¯1 ⋄ vb,←xc⍴¯1
