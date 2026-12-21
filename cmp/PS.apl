@@ -577,7 +577,7 @@ PS←{⍺←⊢
 	t[j←i⌿⍨~km]←R ⋄ k[j]←2+(msk×2-am)⌿⍨1⌽~km ⋄ n[j]←0
 	np←(≢p)+⍳xc←+⌿msk←msk∧1⌽km ⋄ x←msk⌿msk>¯2⌽msk
 	p,←(p[j←msk⌿i]×1⌽x)+(1+np)×~1⌽x ⋄ p[i⌿⍨msk∨(1⌽msk)∨2⌽msk]←np⌿⍨2+x
-	t n lx vb,←xc⍴¨R 0 0 ¯1 ⋄ k,←(xc⍴4)-msk⌿msk∧am
+	t n lx vb,←xc⍴¨R 0 ¯7 ¯1 ⋄ k,←(xc⍴4)-msk⌿msk∧am
 	pos,←pos[j] ⋄ end,←end[i⌿⍨msk<2⌽msk][¯1++⍀x]
 
 	⍝ Refine R2 towards O8
