@@ -7689,3 +7689,494 @@ enclose_f(struct cell *s, struct cell **z, struct cell *l, struct cell *r, struc
 	return 0;
 }
 
+static int
+is_scalar(struct cell *f, int dyadic)
+{
+	if (f == add) return 1;
+	if (f == sub) return 1;
+	if (f == mul) return 1;
+	if (f == cd_div) return 1;
+	if (f == cd_res) return 1;
+	if (f == cd_exp) return 1;
+	if (f == cd_log) return 1;
+	if (f == min) return 1;
+	if (f == max) return 1;
+	if (f == not && !dyadic) return 1;
+	if (f == and) return 1;
+	if (f == lor) return 1;
+	if (f == cd_nan) return 1;
+	if (f == nor) return 1;
+	if (f == lth) return 1;
+	if (f == lte) return 1;
+	if (f == eql) return 1;
+	if (f == gte) return 1;
+	if (f == gth) return 1;
+	if (f == neq && dyadic) return 1;
+	/* if (f == rol && !dyadic) return 1; */
+	if (f == fac) return 1;
+	if (f == cir) return 1;
+	
+	return 0;
+}
+
+static int
+meach_f(struct cell *s, struct cell **z, struct cell *l, struct cell *r, struct cell ***fv)
+{
+	struct cell *t, *fn, **restrict tv;
+	int64_t cnt;
+	int err;
+	
+	fn = s->f.aa;
+	tv = NULL;
+	
+	if (is_scalar(fn, 0))
+		return fn->f.fn[0](fn, z, l, r, fv);
+	
+	if (r->a.stg == STG_DEVICE) return 16;
+	
+	cnt = array_count(r, 0);
+	
+	if (!(t = get_cell())) { err = 1; goto fail; }
+	
+	*t = *r;
+	
+	t->a.etyp = ELEM_CELL;
+	t->a.stg = STG_HOST;
+	
+	if (t->a.rnk) {
+		int64_t size;
+		
+		t->a.shp->refc++;
+		
+		size = buffer_size(ELEM_CELL, cnt ? cnt : 1);
+		
+		if (!(t->a.host = get_host_buffer(size))) { err = 1; goto fail; }
+		
+		tv = t->a.host->p;
+		
+		memset(tv, 0, size);
+	}
+	
+	if (!cnt) {
+		struct cell *b;
+		
+		if (r->a.etyp == ELEM_CELL)
+			b = r->a.rnk ? r->a.host->p[0] : r->a.p;
+		else if (r->a.etyp == ELEM_CHAR)
+			b = &scl_space;
+		else
+			b = &scl_zero;
+		
+		err = fn->f.fn[0](fn, &tv[0], NULL, b, fv);
+		
+		if (err) { err = 1; goto fail; }
+		
+		b = blank_array(tv[0], NULL);
+		
+		if (!b) { err = 1; goto fail; }
+		
+		free_cell(tv[0]);
+		
+		tv[0] = b;
+		
+		goto done;
+	}
+	
+	#define MEACH_SIMP(rt, rf) {						\
+		if (t->a.rnk) {                                                 \
+			rt *restrict rv;                                        \
+										\
+			rv = r->a.host->rf;                                     \
+										\
+			for (int64_t i = 0; i < cnt; i++) {                     \
+				struct cell *y = get_cell();                    \
+										\
+				if (!y) { err = 1; goto fail; }                 \
+										\
+				y->ctyp = CELL_ARRAY;                           \
+				y->a.etyp = r->a.etyp;                          \
+				y->a.stg = STG_HOST;                            \
+				y->a.rnk = 0;                                   \
+				y->a.shp = NULL;                                \
+				y->a.rf = rv[i];                                \
+										\
+				err = fn->f.fn[0](fn, &tv[i], NULL, y, fv);     \
+				free_cell(y);                                   \
+				if (err) goto fail;                             \
+			}                                                       \
+		} else {                                                        \
+			err = fn->f.fn[0](fn, &t->a.p, NULL, r, fv);            \
+			if (err) goto fail;                                     \
+		}                                                               \
+	}break;
+	
+	switch (r->a.etyp) {
+	case ELEM_BOOL: MEACH_SIMP(char, b);
+	case ELEM_INT: MEACH_SIMP(int64_t, i);
+	case ELEM_FLOAT: MEACH_SIMP(double, f);
+	case ELEM_CMPX: MEACH_SIMP(struct apl_cmpx, j);
+	case ELEM_CHAR: MEACH_SIMP(uint32_t, c);
+	case ELEM_CELL:{
+		if (t->a.rnk) {
+			struct cell **restrict rv = r->a.host->p;
+			
+			for (int64_t i = 0; i < cnt; i++) {
+				err = fn->f.fn[0](fn, &tv[i], NULL, rv[i], fv);
+				if (err) goto fail;
+			}
+		} else {
+			err = fn->f.fn[0](fn, &t->a.p, NULL, r->a.p, fv);
+			if (err) goto fail;
+		}
+	}break;
+	default: err = 99; goto fail;
+	}
+	
+done:
+	err = squeeze(t);
+	if (err) goto fail;
+	
+	*z = t;
+	
+	return 0;
+
+fail:
+	free_cell(t);
+	
+	return err;
+}
+
+#define DEACH_SIMP(lt, lf, rt, rf) {					\
+	if (!t->a.rnk) {                                		\
+		err = fn->f.fn[1](fn, &t->a.p, l, r, fv);      		\
+		if (err) goto fail;					\
+	} else if (!l->a.rnk) {                         		\
+		rt *restrict rv = r->a.host->rf;        		\
+									\
+		for (int64_t i = 0; i < cnt; i++) {     		\
+			struct cell *y = get_cell();			\
+									\
+			if (!y) { err = 1; goto fail; }			\
+									\
+			y->ctyp = CELL_ARRAY;				\
+			y->a.etyp = r->a.etyp;                          \
+			y->a.stg = STG_HOST;                            \
+			y->a.rnk = 0;                                   \
+			y->a.shp = NULL;                                \
+			y->a.rf = rv[i];                                \
+									\
+			err = fn->f.fn[1](fn, &tv[i], l, y, fv);	\
+			free_cell(y);					\
+			if (err) goto fail;				\
+		}							\
+	} else if (!r->a.rnk) {                         		\
+		lt *restrict lv = l->a.host->lf;        		\
+									\
+		for (int64_t i = 0; i < cnt; i++) {			\
+			struct cell *x = get_cell();			\
+									\
+			if (!x) { err = 1; goto fail; }			\
+									\
+			x->ctyp = CELL_ARRAY;				\
+			x->a.etyp = l->a.etyp;                          \
+			x->a.stg = STG_HOST;                            \
+			x->a.rnk = 0;                                   \
+			x->a.shp = NULL;                                \
+			x->a.lf = lv[i];                                \
+									\
+			err = fn->f.fn[1](fn, &tv[i], x, r, fv);	\
+			free_cell(x);					\
+			if (err) goto fail;				\
+		}							\
+	} else {                                                        \
+		lt *restrict lv = l->a.host->lf;                        \
+		rt *restrict rv = r->a.host->rf;                        \
+							                \
+		for (int64_t i = 0; i < cnt; i++) {                     \
+			struct cell *x, *y;				\
+									\
+			x = get_cell();                                 \
+			y = get_cell();                                 \
+									\
+			if (!x || !y) {                                 \
+				free_cell(x);                           \
+				free_cell(y);                           \
+				goto fail;                              \
+			}                                               \
+									\
+			x->ctyp = y->ctyp = CELL_ARRAY;                 \
+			x->a.etyp = l->a.etyp; y->a.etyp = r->a.etyp;	\
+			x->a.stg = y->a.stg = STG_HOST;			\
+			x->a.rnk = y->a.rnk = 0;                        \
+			x->a.shp = y->a.shp = NULL;                     \
+			x->a.lf = lv[i]; y->a.rf = rv[i];               \
+									\
+			err = fn->f.fn[1](fn, &tv[i], x, y, fv);        \
+			free_cell(x); free_cell(y);                     \
+			if (err) goto fail;                             \
+		}                                                       \
+	}                                                               \
+}break;
+
+#define DEACH_SIMP_CELL(lt, lf) {					\
+	if (!t->a.rnk) {                                                \
+		err = fn->f.fn[1](fn, &t->a.p, l, r->a.p, fv);          \
+		if (err) goto fail;                                     \
+	} else if (!l->a.rnk) {                                         \
+		struct cell **restrict rv = r->a.host->p;		\
+									\
+		for (int64_t i = 0; i < cnt; i++) {                     \
+			err = fn->f.fn[1](fn, &tv[i], l, rv[i], fv);    \
+			if (err) goto fail;                             \
+		}                                                       \
+	} else if (!r->a.rnk) {                                         \
+		lt *restrict lv = l->a.host->lf;                        \
+									\
+		for (int64_t i = 0; i < cnt; i++) {                     \
+			struct cell *x = get_cell();			\
+									\
+			if (!x) { err = 1; goto fail; }                 \
+									\
+			x->ctyp = CELL_ARRAY;                           \
+			x->a.etyp = l->a.etyp;                          \
+			x->a.stg = STG_HOST;                            \
+			x->a.rnk = 0;                                   \
+			x->a.shp = NULL;                                \
+			x->a.lf = lv[i];                                \
+									\
+			err = fn->f.fn[1](fn, &tv[i], x, r->a.p, fv);   \
+			free_cell(x);					\
+			if (err) goto fail;                             \
+		}                                                       \
+	} else {                                                        \
+		lt *restrict lv = l->a.host->lf;                        \
+		struct cell **restrict rv = r->a.host->p;		\
+									\
+		for (int64_t i = 0; i < cnt; i++) {                     \
+			struct cell *x = get_cell();			\
+									\
+			if (!x) { err = 1; goto fail; }                 \
+									\
+			x->ctyp = CELL_ARRAY;                           \
+			x->a.etyp = l->a.etyp;                          \
+			x->a.stg = STG_HOST;                            \
+			x->a.rnk = 0;                                   \
+			x->a.shp = NULL;                                \
+			x->a.lf = lv[i];                                \
+									\
+			err = fn->f.fn[1](fn, &tv[i], x, rv[i], fv);    \
+			free_cell(x);					\
+			if (err) goto fail;                             \
+		}                                                       \
+	}                                                               \
+}break;
+
+#define DEACH_CELL_SIMP(rt, rf) {					\
+	if (!t->a.rnk) {                                                \
+		err = fn->f.fn[1](fn, &t->a.p, l->a.p, r, fv);         	\
+		if (err) goto fail;                                     \
+	} else if (!l->a.rnk) {                                         \
+		rt *restrict rv = r->a.host->rf;                        \
+									\
+		for (int64_t i = 0; i < cnt; i++) {                     \
+			struct cell *y = get_cell();			\
+									\
+			if (!y) { err = 1; goto fail; }                 \
+									\
+			y->ctyp = CELL_ARRAY;                           \
+			y->a.etyp = r->a.etyp;                          \
+			y->a.stg = STG_HOST;                            \
+			y->a.rnk = 0;                                   \
+			y->a.shp = NULL;                                \
+			y->a.rf = rv[i];                                \
+									\
+			err = fn->f.fn[1](fn, &tv[i], l->a.p, y, fv);  	\
+			free_cell(y);					\
+			if (err) goto fail;                             \
+		}                                                       \
+	} else if (!r->a.rnk) {                                         \
+		struct cell **restrict lv = l->a.host->p;		\
+									\
+		for (int64_t i = 0; i < cnt; i++) {                     \
+			err = fn->f.fn[1](fn, &tv[i], lv[i], r, fv);    \
+			if (err) goto fail;                             \
+		}                                                       \
+	} else {                                                        \
+		struct cell **restrict lv = l->a.host->p;		\
+		rt *restrict rv = r->a.host->rf;                        \
+									\
+		for (int64_t i = 0; i < cnt; i++) {                     \
+			struct cell *y = get_cell();			\
+									\
+			if (!y) { err = 1; goto fail; }                 \
+									\
+			y->ctyp = CELL_ARRAY;                           \
+			y->a.etyp = r->a.etyp;                          \
+			y->a.stg = STG_HOST;                            \
+			y->a.rnk = 0;                                   \
+			y->a.shp = NULL;                                \
+			y->a.rf = rv[i];                                \
+									\
+			err = fn->f.fn[1](fn, &tv[i], lv[i], y, fv);    \
+			free_cell(y);					\
+			if (err) goto fail;                             \
+		}                                                       \
+	}                                                               \
+}break;
+
+#define DEACH_CELL_CELL() {							\
+	if (!t->a.rnk) {                                                	\
+		err = fn->f.fn[1](fn, &t->a.p, l->a.p, r->a.p, fv);     	\
+		if (err) goto fail;                                     	\
+	} else if (!l->a.rnk) {                                         	\
+		struct cell **restrict rv = r->a.host->p;               	\
+										\
+		for (int64_t i = 0; i < cnt; i++) {                     	\
+			err = fn->f.fn[1](fn, &tv[i], l->a.p, rv[i], fv);	\
+			if (err) goto fail;                             	\
+		}                                                       	\
+	} else if (!r->a.rnk) {                                         	\
+		struct cell **restrict lv = l->a.host->p;               	\
+										\
+		for (int64_t i = 0; i < cnt; i++) {                     	\
+			err = fn->f.fn[1](fn, &tv[i], lv[i], r->a.p, fv);    	\
+			if (err) goto fail;                             	\
+		}                                                       	\
+	} else {                                                        	\
+		struct cell **restrict lv = l->a.host->p;               	\
+		struct cell **restrict rv = r->a.host->p;               	\
+										\
+		for (int64_t i = 0; i < cnt; i++) {                     	\
+			err = fn->f.fn[1](fn, &tv[i], lv[i], rv[i], fv);     	\
+			if (err) goto fail;                             	\
+		}                                                       	\
+	}                                                               	\
+}break;
+
+static int
+deach_f(struct cell *s, struct cell **z, struct cell *l, struct cell *r, struct cell ***fv) 
+{
+	struct cell *t, **restrict tv, *fn;
+	int64_t cnt;
+	int err;
+	
+	fn = s->f.aa;
+	
+	if (is_scalar(fn, 1))
+		return fn->f.fn[1](fn, z, l, r, fv);
+		
+	t = NULL;
+	
+	err = get_scalar_cell(&t, l, r, ELEM_CELL, ELEM_CELL);
+	
+	if (err) goto fail;
+	
+	tv = t->a.rnk ? t->a.host->p : NULL;
+	
+	cnt = array_count(t, 0);
+	
+	if (!cnt) {
+		struct cell *b, *x, *y;
+		
+		if (l->a.rnk) x = l;
+		else if (l->a.etyp == ELEM_CHAR) x = &scl_space;
+		else x = &scl_zero;
+		
+		if (r->a.rnk) y = r;
+		else if (r->a.etyp == ELEM_CHAR) y = &scl_space;
+		else y = &scl_zero;
+		
+		err = fn->f.fn[1](fn, &b, x, y, fv);
+		
+		if (err) goto fail;
+		
+		tv[0] = blank_array(b, NULL);
+		
+		free_cell(b);
+		
+		if (!tv[0]) { err = 1; goto fail; }
+		
+		goto done;
+	}
+	
+	switch (l->a.etyp) {
+	case ELEM_BOOL:switch (r->a.etyp) {
+		case ELEM_BOOL: DEACH_SIMP(char, b, char, b);
+		case ELEM_INT: DEACH_SIMP(char, b, int64_t, i);
+		case ELEM_FLOAT: DEACH_SIMP(char, b, double, f);
+		case ELEM_CMPX: DEACH_SIMP(char, b, struct apl_cmpx, j);
+		case ELEM_CHAR: DEACH_SIMP(char, b, uint32_t, c);
+		case ELEM_CELL: DEACH_SIMP_CELL(char, b);
+		default: err = 99; goto fail;
+	}break;
+	case ELEM_INT:switch (r->a.etyp) {
+		case ELEM_BOOL: DEACH_SIMP(int64_t, i, char, b);
+		case ELEM_INT: DEACH_SIMP(int64_t, i, int64_t, i);
+		case ELEM_FLOAT: DEACH_SIMP(int64_t, i, double, f);
+		case ELEM_CMPX: DEACH_SIMP(int64_t, i, struct apl_cmpx, j);
+		case ELEM_CHAR: DEACH_SIMP(int64_t, i, uint32_t, c);
+		case ELEM_CELL: DEACH_SIMP_CELL(int64_t, i);
+		default: err = 99; goto fail;
+	}break;
+	case ELEM_FLOAT:switch (r->a.etyp) {
+		case ELEM_BOOL: DEACH_SIMP(double, f, char, b);
+		case ELEM_INT: DEACH_SIMP(double, f, int64_t, i);
+		case ELEM_FLOAT: DEACH_SIMP(double, f, double, f);
+		case ELEM_CMPX: DEACH_SIMP(double, f, struct apl_cmpx, j);
+		case ELEM_CHAR: DEACH_SIMP(double, f, uint32_t, c);
+		case ELEM_CELL: DEACH_SIMP_CELL(double, f);
+		default: err = 99; goto fail;
+	}break;
+	case ELEM_CMPX:switch (r->a.etyp) {
+		case ELEM_BOOL: DEACH_SIMP(struct apl_cmpx, j, char, b);
+		case ELEM_INT: DEACH_SIMP(struct apl_cmpx, j, int64_t, i);
+		case ELEM_FLOAT: DEACH_SIMP(struct apl_cmpx, j, double, f);
+		case ELEM_CMPX: DEACH_SIMP(struct apl_cmpx, j, struct apl_cmpx, j);
+		case ELEM_CHAR: DEACH_SIMP(struct apl_cmpx, j, uint32_t, c);
+		case ELEM_CELL: DEACH_SIMP_CELL(struct apl_cmpx, j);
+		default: err = 99; goto fail;
+	}break;
+	case ELEM_CHAR:switch (r->a.etyp) {
+		case ELEM_BOOL: DEACH_SIMP(uint32_t, c, char, b);
+		case ELEM_INT: DEACH_SIMP(uint32_t, c, int64_t, i);
+		case ELEM_FLOAT: DEACH_SIMP(uint32_t, c, double, f);
+		case ELEM_CMPX: DEACH_SIMP(uint32_t, c, struct apl_cmpx, j);
+		case ELEM_CHAR: DEACH_SIMP(uint32_t, c, uint32_t, c);
+		case ELEM_CELL: DEACH_SIMP_CELL(uint32_t, c);
+		default: err = 99; goto fail;
+	}break;
+	case ELEM_CELL:switch (r->a.etyp) {
+		case ELEM_BOOL: DEACH_CELL_SIMP(char, b);
+		case ELEM_INT: DEACH_CELL_SIMP(int64_t, i);
+		case ELEM_FLOAT: DEACH_CELL_SIMP(double, f);
+		case ELEM_CMPX: DEACH_CELL_SIMP(struct apl_cmpx, j);
+		case ELEM_CHAR: DEACH_CELL_SIMP(uint32_t, c);
+		case ELEM_CELL: DEACH_CELL_CELL();
+		default: err = 99; goto fail;
+	}break;
+	default: err = 99; goto fail;
+	}
+	
+done:
+	err = squeeze(t);
+	if (err) goto fail;
+	
+	*z = t;
+	
+	return 0;
+
+fail:
+	free_cell(t);
+	
+	return err;
+}
+
+int (*map_fn[])(struct cell *, struct cell **, struct cell *, struct cell *, struct cell ***) = {
+	syserr_f, syserr_f, meach_f, deach_f
+};
+struct cell map_c = {
+	1, CELL_FUNC, NULL, .f = {
+		map_fn, NULL, NULL, NULL
+	}
+};
+EXPORT struct cell *map = &map_c;
